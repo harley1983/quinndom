@@ -509,11 +509,30 @@ var CityArt = (function () {
     }
   }
 
-  /* kind is a building id, 'road0'..'road15' or a tree / prop id */
+  /* Level look (v1.1): upgrades make a building greener and more futuristic, on top of its own picture.
+     Level 2: a flower planter at the front and a teal pennant. Level 3: also a small wind turbine with a glowing hub,
+     a gold pennant and a glowing teal trim along the front. Drawn on every building type, whatever its shape. */
+  function levelDeco(p, W, D, lv) {
+    if (lv < 2) return;
+    p.R(-1, D - 4, 8, 3, '#8A5A3A'); p.R(-1, D - 4, 8, 1, '#B07A4E');
+    [[0, '#FF9CC2'], [2, '#FFE066'], [4, '#FF9CC2'], [6, '#FFFFFF']].forEach(function (f) { p.R(f[0], D - 6, 1, 2, '#3E8F45'); p.R(f[0], D - 7, 1, 1, f[1]); });
+    var flag = lv >= 3 ? '#FFC93C' : '#2EC4B6';
+    p.R(-3, D - 26, 1, 24, '#5D6B78'); p.R(-2, D - 26, 6, 2, flag); p.R(-2, D - 24, 4, 2, flag); p.R(-2, D - 22, 2, 1, flag);
+    if (lv < 3) return;
+    var tx = W + 1, hub = D - 30;
+    p.R(tx, hub, 2, 29, '#DDE3E8'); p.R(tx + 1, hub, 1, 29, '#AEB8C2');
+    for (var i = 1; i <= 8; i++) { p.R(tx + 1, hub - i, 1, 1, '#F4F7FA'); p.R(tx + 1 + i, hub + Math.round(i / 2), 1, 1, '#F4F7FA'); p.R(tx + 1 - i, hub + Math.round(i / 2), 1, 1, '#F4F7FA'); }
+    if (p.lit) { p.ctx.globalAlpha = 0.35; p.D(tx + 1, hub, 4, 4, '#6BFF9E', true); p.ctx.globalAlpha = 1; }
+    p.R(tx, hub - 1, 3, 3, '#2EC4B6'); p.R(tx + 1, hub, 1, 1, '#6BFF9E', true);
+    p.R(0, D - 1, W, 1, p.lit ? '#6BFF9E' : '#2EC4B6', true);
+  }
+
+  /* kind is a building id (optionally 'id@level' for level 2 and 3), 'road0'..'road15' or a tree / prop id */
   function sprite(kind, look) {
     var key = kind + '|' + look.id;
     if (spriteCache[key]) return spriteCache[key];
-    var res;
+    var res, lv = 1, at = kind.indexOf('@');
+    if (at > 0) { lv = parseInt(kind.slice(at + 1), 10) || 1; kind = kind.slice(0, at); }
     if (kind.indexOf('road') === 0) {
       var out = newCanvas(T, T), p = P(out.getContext('2d'), look, 0, 0); roadSprite(p, parseInt(kind.slice(4), 10) || 0);
       res = { canvas: out, ax: 0, ay: 0 };
@@ -521,6 +540,7 @@ var CityArt = (function () {
       var t = Buildings.get(kind), W = t.w * T, D = t.d * T, o2 = newCanvas(BW, BH), octx = o2.getContext('2d'), body = newCanvas(BW, BH), bctx = body.getContext('2d');
       var sp = P(octx, look, AX, AY); sp.shadow(3, D - 12, W - 2, 12);
       SPR[kind](P(bctx, look, AX, AY), W, D);
+      levelDeco(P(bctx, look, AX, AY), W, D, lv);
       outlineCanvas(bctx, BW, BH, look.ink); octx.drawImage(body, 0, 0);
       res = { canvas: o2, ax: AX, ay: AY };
     } else if (DECOR[kind]) {
