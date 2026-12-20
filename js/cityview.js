@@ -278,7 +278,7 @@ var CityView = (function () {
     var list = [];
     c.buildings.forEach(function (b, i) {
       if (b.type === 'road') CityArt.drawItem(ctx2d, 'road' + City.roadMask(c, b.x, b.y, occ), look, ox + b.x * T, oy + b.y * T, zAt(b.x, b.y));
-      else { var t = Buildings.get(b.type); list.push({ kind: b.type, x: b.x, y: b.y, key: (b.y + t.d) * T, i: i }); }
+      else { var t = Buildings.get(b.type); list.push({ kind: b.level > 1 ? b.type + '@' + b.level : b.type, x: b.x, y: b.y, key: (b.y + t.d) * T, i: i }); }
     });
     folkItems(list);
     CityArt.SCENERY.forEach(function (s) { list.push({ kind: s.kind, px: s.px, py: s.py, key: s.py, i: -1, z: s.z }); });
